@@ -26,9 +26,14 @@
       <a href="#inicio">Inicio</a>
       <a href="#nosotros">Nosotros</a>
       <a href="#catalogo">Productos</a>
-      <a href="#mayoristas">Mayoristas</a>
       <a href="#contacto">Contacto</a>
     </nav>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menú de navegación" aria-controls="primaryNavigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
     <button class="cart-button" id="cartButton" type="button" aria-label="Abrir carrito">
       <span class="cart-icon">🛍</span>
@@ -45,7 +50,7 @@
         <p>Descubre nuestra selección de productos importados. Compra una unidad o aprovecha nuestros precios por mayor.</p>
         <div class="hero-actions">
           <a class="button primary" href="#catalogo">Ver productos <span>→</span></a>
-          <a class="button text-button" href="#mayoristas">Comprar al por mayor</a>
+          <a class="button text-button" href="#contacto">Comprar al por mayor</a>
         </div>
         <div class="hero-proof">
           <div><strong>1.000+</strong><span>Productos</span></div>
@@ -110,18 +115,12 @@
         </div>
       </div>
 
+      <p class="results-count" id="resultsCount" role="status" aria-live="polite"></p>
       <div class="product-grid" id="productGrid" aria-live="polite"></div>
       <p class="empty-state" id="emptyState" hidden>No encontramos productos con esa búsqueda.</p>
-    </section>
-
-    <section class="wholesale" id="mayoristas">
-      <div class="wholesale-icon">♛</div>
-      <div>
-        <span class="eyebrow light">Programa mayorista</span>
-        <h2>¿Quieres comprar al por mayor?</h2>
-        <p>Obtén mejores precios y atención especial para tu negocio.</p>
+      <div class="catalog-pagination">
+        <button class="button primary load-more-button" id="loadMoreButton" type="button" hidden>Mostrar más productos</button>
       </div>
-      <a class="button cream" href="#contacto">Cotiza ahora <span>→</span></a>
     </section>
 
     <section class="contact" id="contacto">
@@ -131,14 +130,25 @@
       </div>
       <div class="contact-actions">
         <a class="contact-link" href="mailto:ventas@daliimport.com"><span>✉</span><div><small>Escríbenos</small><strong>ventas@daliimport.com</strong></div></a>
-        <a class="contact-link" href="https://wa.me/?text=Hola%2C%20quiero%20información%20sobre%20Dali%20Import" target="_blank" rel="noopener"><span>◉</span><div><small>WhatsApp</small><strong>Consulta por WhatsApp</strong></div></a>
+        <div class="contact-link whatsapp-contact">
+          <span aria-hidden="true">◉</span>
+          <div>
+            <small>WhatsApp</small>
+            <strong>Consulta por WhatsApp</strong>
+            <label for="contactType">Tipo de compra</label>
+            <select id="contactType">
+              <option value="minorista">Minorista</option>
+              <option value="mayorista">Mayorista</option>
+            </select>
+            <a id="contactWhatsApp" href="https://wa.me/593963664620?text=Hola%2C%20soy%20cliente%20minorista%20y%20quiero%20informaci%C3%B3n%20sobre%20Dali%20Import." target="_blank" rel="noopener">Enviar mensaje →</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
     <a class="brand footer-brand" href="#">
-      <img class="brand-logo" src="logo.jpg" alt="Dali Import">
       <span class="brand-name">DALI <b>IMPORT</b></span>
     </a>
     <p>Elegancia, calidad y buenos precios para tu negocio.</p>

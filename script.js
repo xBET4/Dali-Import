@@ -19,7 +19,13 @@ const productGrid = document.getElementById("productGrid");
 const emptyState = document.getElementById("emptyState");
 const searchInput = document.getElementById("searchInput");
 const filterPills = document.getElementById("filterPills");
+const resultsCount = document.getElementById("resultsCount");
+const loadMoreButton = document.getElementById("loadMoreButton");
 const cartButton = document.getElementById("cartButton");
+const menuToggle = document.getElementById("menuToggle");
+const primaryNavigation = document.querySelector(".desktop-nav");
+const contactType = document.getElementById("contactType");
+const contactWhatsApp = document.getElementById("contactWhatsApp");
 const cartDrawer = document.getElementById("cartDrawer");
 const overlay = document.getElementById("overlay");
 const closeCart = document.getElementById("closeCart");
@@ -33,6 +39,12 @@ const checkoutButton = document.getElementById("checkoutButton");
 
 let activeFilter = "todos";
 let cart = JSON.parse(localStorage.getItem("daliCart") || "[]");
+const productsPerPage = 24;
+let filteredProducts = products;
+let visibleProductCount = 0;
+let searchTimeout;
+
+if (!primaryNavigation.id) menuToggle.removeAttribute("aria-controls");
 
 function formatMoney(value) {
   return new Intl.NumberFormat("es", {
@@ -41,16 +53,21 @@ function formatMoney(value) {
   }).format(value);
 }
 
-function renderProducts() {
-  const query = searchInput.value.trim().toLowerCase();
-  const filtered = products.filter((product) => {
-    const matchesSearch = product.name.toLowerCase().includes(query)
-      || product.description.toLowerCase().includes(query);
-    const matchesFilter = activeFilter === "todos" || product.filter === activeFilter;
-    return matchesSearch && matchesFilter;
-  });
+function renderProducts(reset = true) {
+  if (reset) {
+    const query = searchInput.value.trim().toLowerCase();
+    filteredProducts = products.filter((product) => {
+      const matchesSearch = product.name.toLowerCase().includes(query)
+        || product.description.toLowerCase().includes(query);
+      const matchesFilter = activeFilter === "todos" || product.filter === activeFilter;
+      return matchesSearch && matchesFilter;
+    });
+    visibleProductCount = 0;
+    productGrid.replaceChildren();
+  }
 
-  productGrid.innerHTML = filtered.map((product) => `
+  const nextProducts = filteredProducts.slice(visibleProductCount, visibleProductCount + productsPerPage);
+  productGrid.insertAdjacentHTML("beforeend", nextProducts.map((product) => `
     <article class="product-card">
       <div class="product-image">
         ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ""}
@@ -90,43 +107,14 @@ function renderProducts() {
         </div>
       </div>
     </article>
-  `).join("");
+  `).join(""));
 
-  emptyState.hidden = filtered.length > 0;
-  bindProductControls();
-}
-
-function bindProductControls() {
-  document.querySelectorAll(".price-option").forEach((option) => {
-    option.addEventListener("click", () => {
-      const group = option.closest(".price-options");
-      group.querySelectorAll(".price-option").forEach((item) => item.classList.remove("selected"));
-      option.classList.add("selected");
-      option.querySelector("input").checked = true;
-    });
-  });
-
-  document.querySelectorAll(".quantity-control").forEach((control) => {
-    const input = control.querySelector("input");
-    control.querySelector('[data-action="increase"]').addEventListener("click", () => {
-      input.value = Number(input.value) + 1;
-    });
-    control.querySelector('[data-action="decrease"]').addEventListener("click", () => {
-      input.value = Math.max(1, Number(input.value) - 1);
-    });
-  });
-
-  document.querySelectorAll("[data-add]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const card = button.closest(".product-card");
-      const productId = Number(button.dataset.add);
-      const quantity = Math.max(1, Number(card.querySelector(".quantity-control input").value));
-      const selectedOption = card.querySelector(".price-option.selected");
-      const type = selectedOption.querySelector("input").value;
-      const wholesaleMinimum = Number(selectedOption.dataset.minimum || 0);
-      addToCart(productId, quantity, type, wholesaleMinimum);
-    });
-  });
+  visibleProductCount += nextProducts.length;
+  emptyState.hidden = filteredProducts.length > 0;
+  resultsCount.textContent = filteredProducts.length
+    ? `Mostrando ${visibleProductCount} de ${filteredProducts.length} productos`
+    : "0 productos encontrados";
+  loadMoreButton.hidden = visibleProductCount >= filteredProducts.length;
 }
 
 function addToCart(productId, quantity, type, wholesaleMinimum) {
@@ -212,31 +200,112 @@ function showToast(message) {
   showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2200);
 }
 
-searchInput.addEventListener("input", renderProducts);
+searchInput.addEventListener("input", () => {
+  window.clearTimeout(searchTimeout);
+  searchTimeout = window.setTimeout(() => renderProducts(), 180);
+});
 
 filterPills.addEventListener("click", (event) => {
   const button = event.target.closest("[data-filter]");
   if (!button) return;
+  window.clearTimeout(searchTimeout);
   activeFilter = button.dataset.filter;
   filterPills.querySelectorAll("button").forEach((item) => item.classList.remove("active"));
   button.classList.add("active");
   renderProducts();
 });
 
+loadMoreButton.addEventListener("click", () => renderProducts(false));
+
+productGrid.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const option = target.closest(".price-option");
+  if (option) {
+    const group = option.closest(".price-options");
+    group.querySelectorAll(".price-option").forEach((item) => item.classList.remove("selected"));
+    option.classList.add("selected");
+    option.querySelector("input").checked = true;
+    return;
+  }
+
+  const quantityButton = target.closest(".quantity-control [data-action]");
+  if (quantityButton) {
+    const input = quantityButton.closest(".quantity-control").querySelector("input");
+    const quantity = Number(input.value);
+    input.value = quantityButton.dataset.action === "increase"
+      ? quantity + 1
+      : Math.max(1, quantity - 1);
+    return;
+  }
+
+  const addButton = target.closest("[data-add]");
+  if (!addButton) return;
+  const card = addButton.closest(".product-card");
+  const productId = Number(addButton.dataset.add);
+  const quantity = Math.max(1, Number(card.querySelector(".quantity-control input").value));
+  const selectedOption = card.querySelector(".price-option.selected");
+  const type = selectedOption.querySelector("input").value;
+  const wholesaleMinimum = Number(selectedOption.dataset.minimum || 0);
+  addToCart(productId, quantity, type, wholesaleMinimum);
+});
+
 cartButton.addEventListener("click", openCart);
+function setMobileNavigationOpen(isOpen) {
+  primaryNavigation.classList.toggle("open", isOpen);
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación");
+}
+
+menuToggle.addEventListener("click", () => {
+  const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
+  setMobileNavigationOpen(!isExpanded);
+});
+primaryNavigation.addEventListener("click", (event) => {
+  if (!event.target.closest("a")) return;
+  setMobileNavigationOpen(false);
+});
+document.addEventListener("click", (event) => {
+  if (!primaryNavigation.classList.contains("open") || event.target.closest(".header")) return;
+  setMobileNavigationOpen(false);
+});
 closeCart.addEventListener("click", closeCartDrawer);
 overlay.addEventListener("click", closeCartDrawer);
 
+function updateContactWhatsAppLink() {
+  const type = contactType.value;
+  const purchaseType = type === "mayorista" ? "mayorista" : "minorista";
+  const message = `Hola, soy cliente ${purchaseType} y quiero realizar una compra o recibir información sobre Dali Import.`;
+  const whatsappUrl = `https://wa.me/593963664620?text=${encodeURIComponent(message)}`;
+  contactWhatsApp.href = whatsappUrl;
+}
+
+contactType.addEventListener("change", updateContactWhatsAppLink);
+updateContactWhatsAppLink();
+
 checkoutButton.addEventListener("click", () => {
   const summary = cart.map((item) =>
-    `${item.name} (${item.type === "wholesale" ? `mayor, mínimo ${item.wholesaleMinimum || 24}` : "unidad"} x${item.quantity})`
-  ).join(", ");
-  const message = encodeURIComponent(`Hola, quiero solicitar este pedido: ${summary}`);
-  window.open(`https://wa.me/?text=${message}`, "_blank", "noopener");
+    `- ${item.name}: ${item.type === "wholesale" ? `mayorista (mínimo ${item.wholesaleMinimum || 24})` : "minorista"}, cantidad ${item.quantity}`
+  ).join("\n");
+  const purchaseType = cart.every((item) => item.type === "wholesale")
+    ? "mayorista"
+    : cart.some((item) => item.type === "wholesale") ? "minorista y mayorista" : "minorista";
+  const message = encodeURIComponent(`Hola, soy cliente ${purchaseType}. Quiero solicitar este pedido:\n${summary}`);
+  window.open(`https://wa.me/593963664620?text=${message}`, "_blank", "noopener");
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeCartDrawer();
+  if (event.key === "Escape") {
+    closeCartDrawer();
+    setMobileNavigationOpen(false);
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 600 && primaryNavigation.classList.contains("open")) {
+    setMobileNavigationOpen(false);
+  }
 });
 
 renderProducts();
