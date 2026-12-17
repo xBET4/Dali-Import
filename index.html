@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dali Import - Productos de importación con precios por unidad y por mayor.">
+  <title>Dali Import | Importadora</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="announcement">
+    <p>Más de 1.000 productos disponibles <span>•</span> Envíos a todo el país</p>
+  </div>
+
+  <header class="header">
+    <a class="brand" href="#" aria-label="Dali Import - Inicio">
+      <img class="brand-logo" src="logo.jpg" alt="">
+      <span class="brand-name">DALI <b>IMPORT</b></span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#catalogo">Productos</a>
+      <a href="#mayoristas">Mayoristas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+
+    <button class="cart-button" id="cartButton" type="button" aria-label="Abrir carrito">
+      <span class="cart-icon">🛍</span>
+      <span>Mi carrito</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <span class="eyebrow">Importadora & mayorista</span>
+        <h1>Estilo, calidad y <em>precios especiales.</em></h1>
+        <p>Descubre nuestra selección de productos importados. Compra una unidad o aprovecha nuestros precios por mayor.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#catalogo">Ver productos <span>→</span></a>
+          <a class="button text-button" href="#mayoristas">Comprar al por mayor</a>
+        </div>
+        <div class="hero-proof">
+          <div><strong>1.000+</strong><span>Productos</span></div>
+          <div><strong>2 formas</strong><span>De compra</span></div>
+          <div><strong>100%</strong><span>Confianza</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-circle"></div>
+        <div class="hero-card">
+          <span class="hero-card-label">Nuevo</span>
+          <div class="hero-product">🎀</div>
+          <span class="hero-card-name">Selección premium</span>
+          <strong>Desde $1.00</strong>
+        </div>
+        <span class="sparkle sparkle-one">✦</span>
+        <span class="sparkle sparkle-two">✦</span>
+      </div>
+    </section>
+
+    <section class="benefits" aria-label="Beneficios">
+      <article><span>✦</span><div><strong>Calidad garantizada</strong><small>Productos seleccionados</small></div></article>
+      <article><span>♢</span><div><strong>Precios de mayorista</strong><small>Compra más, ahorra más</small></div></article>
+      <article><span>♡</span><div><strong>Atención personalizada</strong><small>Estamos para ayudarte</small></div></article>
+    </section>
+
+    <section class="about" id="nosotros">
+      <div class="about-copy">
+        <span class="eyebrow">Nuestra historia</span>
+        <h2>Productos importados para crecer juntos</h2>
+        <p>Dali Import nació con la idea de acercar a Ecuador productos importados de buena calidad. Desde entonces, buscamos ofrecer variedad y una atención cercana a quienes compran para su hogar, a quienes emprenden y a los negocios de ventas.</p>
+        <p>Hoy puedes comprar por unidad o al por mayor. Seguimos creciendo junto a nuestros clientes, ayudándoles a encontrar productos para ellos y para sus propios negocios.</p>
+      </div>
+      <figure class="team-photo">
+        <div class="team-photo-placeholder" role="img" aria-label="Espacio reservado para una foto de todo el equipo de trabajo">
+          <span aria-hidden="true">📷</span>
+          <strong>Foto de nuestro equipo</strong>
+          <small>Aquí irá la foto de todo el equipo de trabajo</small>
+        </div>
+      </figure>
+    </section>
+
+    <section class="catalog-section" id="catalogo">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Catálogo destacado</span>
+          <h2>Encuentra tu próximo favorito</h2>
+        </div>
+        <p>Selecciona si quieres comprar por unidad o aprovechar el precio al por mayor.</p>
+      </div>
+
+      <div class="catalog-toolbar">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Buscar producto..." aria-label="Buscar producto">
+        </label>
+        <div class="filter-pills" id="filterPills">
+          <button class="active" type="button" data-filter="todos">Todos</button>
+          <button type="button" data-filter="destacado">Destacados</button>
+          <button type="button" data-filter="nuevo">Novedades</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <p class="empty-state" id="emptyState" hidden>No encontramos productos con esa búsqueda.</p>
+    </section>
+
+    <section class="wholesale" id="mayoristas">
+      <div class="wholesale-icon">♛</div>
+      <div>
+        <span class="eyebrow light">Programa mayorista</span>
+        <h2>¿Quieres comprar al por mayor?</h2>
+        <p>Obtén mejores precios y atención especial para tu negocio.</p>
+      </div>
+      <a class="button cream" href="#contacto">Cotiza ahora <span>→</span></a>
+    </section>
+
+    <section class="contact" id="contacto">
+      <div>
+        <span class="eyebrow">Contáctanos</span>
+        <h2>Estamos listos para atenderte</h2>
+      </div>
+      <div class="contact-actions">
+        <a class="contact-link" href="mailto:ventas@daliimport.com"><span>✉</span><div><small>Escríbenos</small><strong>ventas@daliimport.com</strong></div></a>
+        <a class="contact-link" href="https://wa.me/?text=Hola%2C%20quiero%20información%20sobre%20Dali%20Import" target="_blank" rel="noopener"><span>◉</span><div><small>WhatsApp</small><strong>Consulta por WhatsApp</strong></div></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#">
+      <img class="brand-logo" src="logo.jpg" alt="Dali Import">
+      <span class="brand-name">DALI <b>IMPORT</b></span>
+    </a>
+    <p>Elegancia, calidad y buenos precios para tu negocio.</p>
+    <small>© 2026 Roma and Dali Import. Todos los derechos reservados.</small>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrito de compras">
+    <div class="drawer-header">
+      <div><span class="eyebrow">Tu selección</span><h2>Mi carrito</h2></div>
+      <button id="closeCart" type="button" aria-label="Cerrar carrito">×</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="empty-cart" id="emptyCart">
+      <span>🛍</span>
+      <strong>Tu carrito está vacío</strong>
+      <p>Agrega un producto para comenzar.</p>
+    </div>
+    <div class="drawer-footer" id="drawerFooter" hidden>
+      <div><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+      <button class="button primary checkout" id="checkoutButton" type="button">Solicitar pedido <span>→</span></button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Producto agregado al carrito</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
