@@ -286,12 +286,13 @@ updateContactWhatsAppLink();
 
 checkoutButton.addEventListener("click", () => {
   const summary = cart.map((item) =>
-    `- ${item.name}: ${item.type === "wholesale" ? `mayorista (mínimo ${item.wholesaleMinimum || 24})` : "minorista"}, cantidad ${item.quantity}`
+    `- ${item.name}: ${item.type === "wholesale" ? `mayorista (mínimo ${item.wholesaleMinimum || 24})` : "minorista"}, cantidad ${item.quantity}, precio unitario ${formatMoney(item.price)}, subtotal ${formatMoney(item.quantity * item.price)}`
   ).join("\n");
   const purchaseType = cart.every((item) => item.type === "wholesale")
     ? "mayorista"
     : cart.some((item) => item.type === "wholesale") ? "minorista y mayorista" : "minorista";
-  const message = encodeURIComponent(`Hola, soy cliente ${purchaseType}. Quiero solicitar este pedido:\n${summary}`);
+  const orderTotal = cart.reduce((sum, item) => sum + item.quantity * item.price, 0);
+  const message = encodeURIComponent(`Hola, soy cliente ${purchaseType}. Quiero solicitar este pedido:\n${summary}\nTotal: ${formatMoney(orderTotal)}`);
   window.open(`https://wa.me/593963664620?text=${message}`, "_blank", "noopener");
 });
 
